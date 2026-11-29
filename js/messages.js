@@ -998,6 +998,13 @@
     if (els.chatBlock) {
       els.chatBlock.addEventListener('click', handleBlockToggle);
     }
+    if (els.chatBack) {
+      els.chatBack.addEventListener('click', () => {
+        state.activeId = null;
+        state.active = null;
+        render();
+      });
+    }
     if (els.sessionForm) {
       els.sessionForm.addEventListener('submit', handleSessionSubmit);
     }
@@ -1076,6 +1083,7 @@
       chatPropose: document.getElementById('chat-propose'),
       chatReport: document.getElementById('chat-report'),
       chatBlock: document.getElementById('chat-block'),
+      chatBack: document.getElementById('chat-back'),
       sessionCard: document.getElementById('session-card'),
       chatNotice: document.getElementById('chat-notice'),
       sessionDialog: document.getElementById('session-dialog'),

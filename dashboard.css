@@ -2021,7 +2021,7 @@
 }
 
 /* ==========================================================
-   Phase 4 — session plans, safety, notifications, evaluation UI
+   Phase 4 â€” session plans, safety, notifications, evaluation UI
    ========================================================== */
 
 .chat-head-main {
@@ -2598,3 +2598,163 @@
     width: 100%;
   }
 }
+
+/* ==========================================================
+   RESPONSIVE - mobile controls, Messages split, safe modals
+   ========================================================== */
+
+.chat-back {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chat-back svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Long names, emails and meeting links must not force sideways scroll. */
+.profile-summary h2,
+.profile-summary p,
+.profile-detail p,
+.profile-fact strong,
+.chat-head h2,
+.chat-head p,
+.session-card-line,
+.session-card-hint,
+.result-name {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  /* Let the stacked list/chat shrink below their min-content width so the
+     message tabs scroll instead of widening the page. */
+  .messages-shell { grid-template-columns: minmax(0, 1fr); }
+  .messages-sidebar,
+  .chat-panel { min-width: 0; }
+}
+
+@media (max-width: 640px) {
+  /* 16px stops iOS Safari from zooming the page on focus. */
+  .dashboard-body input,
+  .dashboard-body select,
+  .dashboard-body textarea {
+    font-size: 1rem;
+  }
+
+  .filter-field select,
+  .sort-control select {
+    min-height: 2.75rem;
+  }
+
+  .btn-dark-sm,
+  .btn-outline,
+  .chat-action,
+  .messages-tab,
+  .notification-filter,
+  .clear-filters,
+  .mobile-menu,
+  .icon-btn,
+  .chat-form .btn-dark-sm {
+    min-height: 2.75rem;
+  }
+
+  .icon-btn,
+  .mobile-menu {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .clear-filters {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .side-link {
+    min-height: 2.75rem;
+  }
+
+  .logout-link {
+    padding: 0.6rem 0;
+  }
+
+  .modal-check {
+    min-height: 2.75rem;
+  }
+
+  .modal {
+    align-items: flex-start;
+    padding: 0.75rem;
+  }
+
+  .modal-card {
+    max-height: calc(100dvh - 1.5rem);
+  }
+
+  .modal-field input,
+  .modal-field select,
+  .modal-field textarea {
+    min-width: 0;
+  }
+
+  /* Phones: show the list or the chat, not both, with a way back. */
+  .messages-shell:has(#chat-thread.hidden) .chat-panel {
+    display: none;
+  }
+
+  .messages-shell:has(#chat-thread:not(.hidden)) .messages-sidebar {
+    display: none;
+  }
+
+  .chat-back {
+    display: inline-flex;
+    min-height: 2.75rem;
+  }
+
+  /* Give the chat the screen while it is open. */
+  body:has(#chat-thread:not(.hidden)) .messages-head {
+    display: none;
+  }
+
+  .chat-panel,
+  .chat-thread {
+    min-height: 0;
+    height: calc(100dvh - 7rem);
+  }
+
+  .chat-form textarea {
+    min-width: 0;
+    scroll-margin-bottom: 40vh;
+  }
+}
+
+/* The search pill is 52px tall; let the input fill it so the whole pill focuses. */
+@media (max-width: 640px) {
+  .search-pill input { align-self: stretch; }
+}
+
+/* Three message tabs do not fit on a 360-430px card; wrap instead of clipping. */
+@media (max-width: 430px) {
+  .messages-tabs { flex-wrap: wrap; overflow-x: visible; }
+  .messages-tab { flex: 1 1 auto; justify-content: center; }
+}
+
+/* .icon-btn sets display:inline-flex later in the file, which was revealing the
+   drawer close button on desktop. Keep it drawer-only. */
+.sidebar-close { display: none; }
+
+@media (max-width: 1023px) {
+  .sidebar-close { display: inline-flex; }
+}
+
+/* Give the notifications refresh icon breathing room and match its size. */
+#notifications-refresh { gap: 0.4rem; }
+#notifications-refresh svg { width: 1rem; height: 1rem; }

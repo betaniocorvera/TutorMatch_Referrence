@@ -1239,6 +1239,62 @@
   .wizard-footer .muted-note {
     display: none;
   }
+
+  /* 16px stops iOS Safari from zooming the page on focus. */
+  .ob-field,
+  .subject-search input {
+    font-size: 1rem;
+  }
+
+  .subject-search {
+    min-height: 2.75rem;
+  }
+
+  .onboarding-header-actions .btn-outline,
+  .wizard-footer .btn-outline,
+  .wizard-footer .btn-dark,
+  .photo-copy .btn-outline {
+    min-height: 2.75rem;
+  }
+
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .subject-toggle {
+    min-height: 2.75rem;
+  }
+
+  .subject-level select {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .missing-item {
+    min-height: 2.75rem;
+  }
+
+  .inline-check {
+    min-height: 2.75rem;
+  }
+
+  .avail-cell {
+    height: 2.75rem;
+  }
+}
+
+/* Single-column wizard: do not let a wide child (availability grid, step rail)
+   stretch the track past the phone viewport. */
+@media (max-width: 980px) {
+  .onboarding-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .onboarding-layout > * {
+    min-width: 0;
+  }
 }
 
 @media (max-width: 480px) {

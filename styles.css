@@ -338,3 +338,71 @@ body {
   .rise { animation: none; opacity: 1; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+/* ==========================================================
+   RESPONSIVE — phone
+   ========================================================== */
+
+/* Keep focused fields above the on-screen keyboard. */
+html { scroll-padding-bottom: 6rem; }
+
+@media (max-width: 640px) {
+  /* 16px stops iOS Safari from zooming the page on focus. */
+  .field { font-size: 1rem; }
+
+  .auth-tab { min-height: 2.75rem; }
+
+  .pw-toggle {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  #auth-close {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  #login-form label:has(.check) { min-height: 2.75rem; }
+
+  #forgot-btn,
+  #login-form p > button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  #hero-join {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  nav a[aria-label="TutorMatch home"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  #auth-modal { scroll-padding-bottom: 6rem; }
+  #auth-panel { scroll-margin-bottom: 6rem; }
+
+  /* The reCAPTCHA v2 widget is 304px wide; keep it inside the panel. */
+  #login-captcha {
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  #login-captcha:not(.hidden) {
+    display: flex;
+    justify-content: center;
+  }
+
+  #login-captcha > div { flex: none; }
+}
+
+@media (max-width: 400px) {
+  #login-captcha > div {
+    transform: scale(.85);
+    transform-origin: center top;
+  }
+}

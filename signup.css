@@ -14,7 +14,7 @@
 .signup-header {
   display: flex;
   width: 100%;
-  max-width: 72rem;
+  max-width: 60rem;
   margin: 0 auto;
   align-items: center;
   justify-content: space-between;
@@ -289,6 +289,7 @@
 }
 
 .available-cell {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 2.5rem;
@@ -470,7 +471,29 @@
   .signup-grid-3,
   .signup-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .available-grid { grid-template-columns: 3.6rem repeat(7, minmax(0, 1fr)); }
-  .available-cell { font-size: .58rem; min-height: 2.2rem; }
+  .available-cell { font-size: .58rem; min-height: 2.75rem; }
+
+  /* 16px stops iOS Safari from zooming the page on focus. */
+  .signup-card .field { font-size: 1rem; }
+
+  .signup-back,
+  .signup-btn,
+  .signup-btn-ghost { min-height: 2.75rem; }
+
+  .signup-check { min-height: 2.75rem; }
+
+  .signup-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  /* Inline "Log in" link: grow the hit area without moving the sentence. */
+  .signup-login-note a {
+    display: inline-block;
+    padding: 0.7rem 0.2rem;
+    margin: -0.7rem -0.2rem;
+  }
 }
 
 @media (max-width: 560px) {
@@ -478,15 +501,23 @@
   .signup-grid-3,
   .signup-grid-4,
   .signup-security-row { grid-template-columns: 1fr; }
-  .signup-header { padding: 1rem; }
+  .signup-header {
+    flex-wrap: wrap;
+    gap: .6rem;
+    padding: 1rem;
+  }
   .signup-shell { padding: 0 1rem 3rem; }
   .signup-card { border-radius: 1.25rem; }
   .available-grid {
-    grid-template-columns: 2.9rem repeat(7, minmax(0, 1fr));
+    grid-template-columns: 2.9rem repeat(7, minmax(2.75rem, 1fr));
     gap: .25rem;
+    overflow-x: auto;
+    padding-bottom: .35rem;
+    scrollbar-width: thin;
   }
-  .available-cell { min-height: 2rem; border-radius: .55rem; padding: .15rem; }
+  .available-cell { min-height: 2.75rem; border-radius: .55rem; padding: .15rem; }
   .available-head { font-size: .55rem; letter-spacing: 0; }
   .signup-footer { align-items: stretch; }
   .signup-footer-actions { justify-content: flex-end; }
+  .signup-verify-actions { align-items: center; }
 }
