@@ -61,10 +61,12 @@ def _ensure_subjects(seed):
     for subject in seed.get("subjects", []):
         subject_id = SUBJECT_ALIASES.get(subject["id"], subject["id"])
         db.execute(
-            """
-            INSERT IGNORE INTO subjects (id, name, category)
-            VALUES (%s, %s, %s)
-            """,
+            db.insert_ignore(
+                """
+                INSERT INTO subjects (id, name, category)
+                VALUES (%s, %s, %s)
+                """
+            ),
             (subject_id, subject["name"], subject["category"]),
         )
 
@@ -184,7 +186,7 @@ def _upsert_profile(profile, user_id):
                     """,
                     values + (user_id,),
                 )
-                profile_id = cursor.lastrowid
+                profile_id = db.last_id(cursor)
 
             cursor.execute(
                 "DELETE FROM profile_subjects WHERE profile_id = %s",
@@ -199,11 +201,13 @@ def _upsert_profile(profile, user_id):
             for subject in profile.get("subjects") or []:
                 subject_id = SUBJECT_ALIASES.get(subject["id"], subject["id"])
                 cursor.execute(
-                    """
-                    INSERT IGNORE INTO profile_subjects
-                        (profile_id, subject_id, level, kind)
-                    VALUES (%s, %s, %s, %s)
-                    """,
+                    db.insert_ignore(
+                        """
+                        INSERT INTO profile_subjects
+                            (profile_id, subject_id, level, kind)
+                        VALUES (%s, %s, %s, %s)
+                        """
+                    ),
                     (profile_id, subject_id, subject["level"], kind),
                 )
 
@@ -212,11 +216,13 @@ def _upsert_profile(profile, user_id):
                 if day not in DAYS:
                     continue
                 cursor.execute(
-                    """
-                    INSERT IGNORE INTO availability_slots
-                        (profile_id, day_of_week, start_time, end_time, timezone)
-                    VALUES (%s, %s, %s, %s, 'Asia/Manila')
-                    """,
+                    db.insert_ignore(
+                        """
+                        INSERT INTO availability_slots
+                            (profile_id, day_of_week, start_time, end_time, timezone)
+                        VALUES (%s, %s, %s, %s, 'Asia/Manila')
+                        """
+                    ),
                     (
                         profile_id,
                         DAYS.index(day) + 1,

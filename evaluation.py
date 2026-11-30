@@ -85,7 +85,7 @@ def build_params(label, role):
 def demo_user_ids():
     """Keep evaluation reproducible and limited to fictional demo accounts."""
     rows = db.query_all(
-        "SELECT id FROM users WHERE email LIKE %s",
+        "SELECT id FROM users WHERE LOWER(email) LIKE LOWER(%s)",
         ("%@example.test",),
     )
     return {row["id"] for row in rows}
@@ -135,7 +135,9 @@ def subject_only_ranking(pool, label):
 
 
 def random_ranking(pool):
-    shuffled = list(pool)
+    # Sort first: the pool comes back in engine-specific order, and a
+    # fixed seed only reproduces if the input order is stable.
+    shuffled = sorted(pool, key=lambda profile: profile["userId"])
     random.Random(RANDOM_SEED).shuffle(shuffled)
     return shuffled
 

@@ -1595,8 +1595,12 @@ def _style_goal_score(viewer, candidate, style_filter, goal_filter):
     """Score style and goal tags together, ignoring missing sections."""
     style_target = style_filter or viewer.get("styleTags") or []
     goal_target = goal_filter or viewer.get("goalTags") or []
-    style = _jaccard(style_target, candidate["row"].get("style_tags"))
-    goal = _jaccard(goal_target, candidate["row"].get("goal_tags"))
+    style = _jaccard(
+        style_target, _json_list(candidate["row"].get("style_tags"))
+    )
+    goal = _jaccard(
+        goal_target, _json_list(candidate["row"].get("goal_tags"))
+    )
     parts = [value for value in (style, goal) if value is not None]
     if not parts:
         return 0.5, [], []
@@ -2812,7 +2816,7 @@ def auth_register():
                         hash_password(password),
                     ),
                 )
-                user_id = cursor.lastrowid
+                user_id = db.last_id(cursor)
 
                 cursor.execute(
                     """
@@ -2848,7 +2852,7 @@ def auth_register():
                         percent,
                     ),
                 )
-                profile_id = cursor.lastrowid
+                profile_id = db.last_id(cursor)
 
                 for slot in availability:
                     cursor.execute(
@@ -3493,7 +3497,7 @@ def subjects_list():
             """
             SELECT id, name, category
             FROM subjects
-            WHERE name LIKE %s OR category LIKE %s
+            WHERE LOWER(name) LIKE LOWER(%s) OR LOWER(category) LIKE LOWER(%s)
             ORDER BY category, name
             """,
             (f"%{q}%", f"%{q}%"),
@@ -4041,7 +4045,7 @@ def update_my_profile():
                     """,
                     profile_values + (user_id,),
                 )
-                profile_id = cursor.lastrowid
+                profile_id = db.last_id(cursor)
 
             if subjects_provided:
                 cursor.execute(
@@ -4948,7 +4952,7 @@ def create_request():
                     expires_at,
                 ),
             )
-            request_id = cursor.lastrowid
+            request_id = db.last_id(cursor)
             cursor.execute(
                 """
                 INSERT INTO notifications (user_id, type, payload)
@@ -5087,7 +5091,7 @@ def update_request(request_id):
                             """,
                             (request_id, row["from_user_id"], row["to_user_id"], now),
                         )
-                        conversation_id = cursor.lastrowid
+                        conversation_id = db.last_id(cursor)
                         cursor.execute(
                             """
                             INSERT INTO messages
@@ -5388,7 +5392,7 @@ def send_message(conversation_id):
                 """,
                 (conversation_id, user_id, body),
             )
-            message_id = cursor.lastrowid
+            message_id = db.last_id(cursor)
             cursor.execute(
                 "UPDATE conversations SET last_message_at = %s WHERE id = %s",
                 (now, conversation_id),
@@ -5660,7 +5664,7 @@ def create_session():
                     note or None,
                 ),
             )
-            session_id = cursor.lastrowid
+            session_id = db.last_id(cursor)
             _notify_user(
                 cursor,
                 other_id,
@@ -6010,7 +6014,7 @@ def _report_response(user_id, data, conversation_id=None, reported_user_id=None)
     if fields:
         return validation_error(fields)
 
-    report_id = db.execute(
+    report_id = db.insert_returning_id(
         """
         INSERT INTO reports
             (reporter_id, reported_user_id, reason, details,
@@ -6071,7 +6075,9 @@ def _block_response(user_id, other_id):
 
     now = now_utc()
     db.execute(
-        "INSERT IGNORE INTO blocks (blocker_id, blocked_id) VALUES (%s, %s)",
+        db.insert_ignore(
+            "INSERT INTO blocks (blocker_id, blocked_id) VALUES (%s, %s)"
+        ),
         (user_id, other_id),
     )
     with db.transaction() as connection:
@@ -6266,10 +6272,11 @@ def analytics_summary():
         """
         SELECT name, COUNT(*) AS total
         FROM analytics_events
-        WHERE created_at >= UTC_TIMESTAMP() - INTERVAL 30 DAY
+        WHERE created_at >= %s
         GROUP BY name
         ORDER BY total DESC, name ASC
-        """
+        """,
+        (now_utc() - timedelta(days=30),),
     )
     message_row = db.query_one("SELECT COUNT(*) AS total FROM messages")
 
@@ -6386,7 +6393,7 @@ def create_admin():
         print("An account with that email already exists.")
         return
 
-    user_id = db.execute(
+    user_id = db.insert_returning_id(
         """
         INSERT INTO users (role, name, email, password_hash, email_verified_at)
         VALUES ('admin', %s, %s, %s, UTC_TIMESTAMP())
