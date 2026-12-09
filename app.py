@@ -72,16 +72,14 @@ load_dotenv(BASE_DIR / ".env")
 # Lockout tiers: (total failed logins, lock in seconds).
 #   3 wrong  -> 15 seconds
 #   6 wrong  -> 30 seconds
-#   9 wrong  -> 60 seconds
-#  12 wrong  -> full 15-minute lock
-# When the full lock expires the counter restarts at tier 1.
+#   9 wrong  -> 60 seconds, and every failure after that
+# The counter is only cleared by a successful login or a password reset.
 LOCKOUT_TIERS = (
     (3, 15),
     (6, 30),
     (9, 60),
-    (12, 15 * 60),
 )
-FULL_LOCKOUT_SECONDS = LOCKOUT_TIERS[-1][1]
+TOP_LOCKOUT_SECONDS = LOCKOUT_TIERS[-1][1]
 OTP_EXPIRY_MINUTES = 5          # verification code lifetime
 OTP_MAX_ATTEMPTS = 5            # wrong code tries before it is burned
 OTP_RESEND_SECONDS = 60         # minimum wait between code requests
@@ -509,11 +507,11 @@ def lockout_seconds_for(attempts):
     """
     Return the lock duration for this failure count, or None.
 
-    Locks only fire on the 3rd, 6th, 9th, and 12th failure. The
-    12th and every failure after it use the full 15-minute lock.
+    Locks only fire on the 3rd, 6th, and 9th failure. The 9th and
+    every failure after it use the top 60-second lock.
     """
     if attempts >= LOCKOUT_TIERS[-1][0]:
-        return FULL_LOCKOUT_SECONDS
+        return TOP_LOCKOUT_SECONDS
     for threshold, duration in LOCKOUT_TIERS:
         if attempts == threshold:
             return duration
@@ -562,9 +560,9 @@ def record_failed_login(user, email):
                 f"after attempt {attempts}"
             ),
         )
-        # Only the full 15-minute lock sends an email. A 15-second
-        # lock would otherwise flood the inbox.
-        if lock_seconds >= FULL_LOCKOUT_SECONDS:
+        # Only the first 60-second lock (the 9th failure) sends an
+        # email. The shorter tiers would otherwise flood the inbox.
+        if attempts == LOCKOUT_TIERS[-1][0]:
             mailer.send_security_alert(
                 user["email"],
                 user["name"],
@@ -2994,16 +2992,6 @@ def auth_login():
             f"{format_duration(remaining)}.",
             423,
         )
-
-    # The full 15-minute lock is the last tier. Once it expires the
-    # counter starts over, so the next 3 mistakes lock for 15 seconds.
-    if (
-        locked_until
-        and int(user.get("failed_attempts") or 0) >= LOCKOUT_TIERS[-1][0]
-    ):
-        clear_login_failures(user["id"])
-        user["failed_attempts"] = 0
-        user["locked_until"] = None
 
     if not verify_password(user["password_hash"], password):
         record_failed_login(user, email)

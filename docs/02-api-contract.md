@@ -210,9 +210,8 @@ Lockout tiers, counted per account on consecutive wrong passwords:
 | 3 | 15 seconds |
 | 6 | 30 seconds |
 | 9 | 60 seconds |
-| 12 | 15 minutes |
 
-After the 15-minute lock expires the counter restarts at Tier 1. Attempts
+The 9th failure and every failure after it use the 60-second lock. Attempts
 made during a lock return `423 LOCKED` and do not count toward the tier. A
 successful login or a password reset clears the counter and lock. Rejected
 locked attempts are logged as `login_locked`, not `login_failed`.
