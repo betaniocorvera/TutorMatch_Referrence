@@ -24,9 +24,11 @@
     'touchstart',
     'wheel'
   ];
-  // The defense demo uses a 10-second idle timeout. Ping well inside
-  // that window so active use keeps the session alive.
-  const ACTIVITY_PING_INTERVAL_MS = 4 * 1000;
+  // The server is the source of truth for the idle window. This default
+  // only covers the moment before the first /api/session/ping response;
+  // after that the interval is derived from the server's idleSeconds.
+  const DEFAULT_ACTIVITY_PING_INTERVAL_MS = 4 * 1000;
+  let activityPingIntervalMs = DEFAULT_ACTIVITY_PING_INTERVAL_MS;
   let activityTrackingStarted = false;
   let lastActivityPingAt = 0;
   let activityPingInFlight = false;
@@ -89,6 +91,19 @@
     stopActivityTracking();
   }
 
+  /* Keep the browser keep-alive inside the server's idle window without
+     hard-coding a second timeout. Change SESSION_IDLE_TIMEOUT_SECONDS in
+     app.py and this follows automatically: ping roughly three times per
+     window, clamped between 1 second and 1 minute. */
+  function applyIdleWindow(idleSeconds) {
+    const seconds = Number(idleSeconds);
+    if (!Number.isFinite(seconds) || seconds <= 0) return;
+    activityPingIntervalMs = Math.max(
+      1000,
+      Math.min(60 * 1000, Math.floor((seconds * 1000) / 3))
+    );
+  }
+
   /* A session only counts as active when the person actually interacts
      with the page. Background polls never call this, so leaving the tab
      alone still expires the server session after the idle window. */
@@ -98,10 +113,11 @@
       return;
     }
     const now = Date.now();
-    if (now - lastActivityPingAt < ACTIVITY_PING_INTERVAL_MS) return;
+    if (now - lastActivityPingAt < activityPingIntervalMs) return;
     lastActivityPingAt = now;
     activityPingInFlight = true;
     apiFetch('/api/session/ping')
+      .then((data) => applyIdleWindow(data && data.idleSeconds))
       .catch(() => {
         /* A 401 is already handled by apiFetch's expiry redirect. */
       })

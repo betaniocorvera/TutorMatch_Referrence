@@ -248,7 +248,9 @@ touch activity. Background notification and message polls do not call it,
 so an AFK tab still expires.
 
 The defense demo uses `SESSION_IDLE_TIMEOUT_SECONDS = 10`; set it to `900`
-for the production 15-minute timeout.
+for the production 15-minute timeout. This constant is the only idle-time
+value to change: the browser derives its keep-alive interval from the
+`idleSeconds` returned here.
 
 ```json
 { "ok": true, "idleSeconds": 10 }

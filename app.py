@@ -84,10 +84,10 @@ OTP_EXPIRY_MINUTES = 5          # verification code lifetime
 OTP_MAX_ATTEMPTS = 5            # wrong code tries before it is burned
 OTP_RESEND_SECONDS = 60         # minimum wait between code requests
 RESET_TOKEN_EXPIRY_MINUTES = 30 # password-reset link lifetime
-# Idle lifetime for a normal login. This is the short demo value used
-# for the defense: the session expires after 10 seconds without real
-# mouse, keyboard, scroll, or touch activity. Set this to 900 for the
-# production 15-minute timeout.
+# Idle lifetime for a normal login. This is the only idle-time value to
+# edit: /api/session/ping reports it and the dashboard adjusts its
+# keep-alive ping automatically. The defense demo uses 10 seconds; set
+# this to 900 for the production 15-minute timeout.
 SESSION_IDLE_TIMEOUT_SECONDS = 10
 REMEMBER_TIMEOUT_DAYS = 7       # "Keep me signed in" lifetime
 
